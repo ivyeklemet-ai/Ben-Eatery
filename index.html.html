@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Ben's Eatery | Order Assistant</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍽️</text></svg>">
+<style>
+:root{
+  --ink:#241712;
+  --ink-2:#3a2a22;
+  --pepper:#e2542c;
+  --pepper-dark:#c43f1c;
+  --gold:#f3a93c;
+  --paper:#faf5ef;
+  --card:#ffffff;
+  --line:#ece1d6;
+  --muted:#a8978e;
+  --text:#2b1d17;
+  --whatsapp:#25d366;
+  --radius:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--ink);
+  color:var(--text);
+  display:flex;justify-content:center;
+  -webkit-font-smoothing:antialiased;
+}
+.app{
+  width:100%;max-width:460px;height:100vh;
+  background:var(--paper);
+  display:flex;flex-direction:column;
+  box-shadow:0 0 60px rgba(0,0,0,.35);
+}
+@media(min-width:461px){
+  body{padding:24px 0;}
+  .app{height:calc(100vh - 48px);border-radius:24px;overflow:hidden;}
+}
+.header{
+  background:var(--ink);color:#fff;
+  padding:18px 20px;display:flex;align-items:center;gap:14px;
+  border-bottom:3px solid var(--gold);flex-shrink:0;
+}
+.logo-badge{
+  width:46px;height:46px;border-radius:50%;background:var(--pepper);
+  display:flex;align-items:center;justify-content:center;font-size:22px;
+  flex-shrink:0;box-shadow:0 0 0 3px rgba(255,255,255,.08);
+}
+.header-text h1{font-size:16px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;}
+.header-text p{font-size:11px;color:var(--gold);letter-spacing:1px;margin-top:3px;text-transform:uppercase;font-weight:600;}
+
+.chat{flex:1;min-height:0;overflow-y:auto;padding:18px 16px 12px;display:flex;flex-direction:column;gap:10px;}
+.msg{max-width:84%;padding:11px 14px;border-radius:var(--radius);font-size:14px;line-height:1.55;white-space:pre-wrap;animation:rise .35s ease;}
+.msg.bot{background:var(--card);align-self:flex-start;border-bottom-left-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+.msg.user{background:linear-gradient(135deg,var(--pepper),var(--pepper-dark));color:#fff;align-self:flex-end;border-bottom-right-radius:4px;}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.typing{display:inline-flex;gap:4px;padding:14px 16px;}
+.typing span{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:blink 1.4s infinite ease-in-out;}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+
+.receipt{
+  position:relative;background:var(--card);border-radius:10px;
+  padding:16px 16px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:12px;line-height:1.75;white-space:pre-wrap;
+  box-shadow:0 1px 3px rgba(0,0,0,.05);max-width:86%;align-self:flex-start;
+  animation:rise .35s ease;
+}
+.receipt::before,.receipt::after{
+  content:'';position:absolute;width:16px;height:16px;border-radius:50%;
+  background:var(--paper);top:50%;transform:translateY(-50%);
+}
+.receipt::before{left:-8px;}
+.receipt::after{right:-8px;}
+
+.input-area{border-top:1px solid var(--line);background:var(--card);padding:12px 16px 16px;flex-shrink:0;}
+.input-area input[type=text],.input-area input[type=tel],.input-area input[type=date],.input-area input[type=time],.input-area textarea{
+  width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;
+  font-size:14px;font-family:inherit;margin-bottom:10px;outline:none;
+  background:var(--paper);color:var(--text);transition:border-color .2s;
+}
+.input-area input:focus,.input-area textarea:focus{border-color:var(--pepper);}
+.input-area label{display:block;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+.input-area textarea{resize:vertical;min-height:64px;}
+
+.btn{border:none;border-radius:12px;font-size:14px;font-weight:700;padding:13px 16px;cursor:pointer;font-family:inherit;transition:transform .15s,background .2s,color .2s,border-color .2s;}
+.btn:active{transform:scale(.97);}
+.btn-primary{background:var(--pepper);color:#fff;width:100%;}
+.btn-primary:hover{background:var(--pepper-dark);}
+.btn-outline{background:transparent;border:1.5px solid var(--pepper);color:var(--pepper);flex:1;}
+.btn-outline:hover{background:rgba(226,84,44,.06);}
+.btn-whatsapp{background:var(--whatsapp);color:#fff;width:100%;font-size:15px;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;}
+.btn-whatsapp:hover{background:#1ebe59;}
+.btn-row{display:flex;gap:10px;margin-top:10px;}
+.choice-grid{display:flex;flex-wrap:wrap;gap:8px;}
+.choice-btn{background:var(--paper);border:1.5px solid var(--line);color:var(--text);border-radius:12px;padding:11px 14px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;transition:.2s;}
+.choice-btn:hover{border-color:var(--pepper);color:var(--pepper-dark);background:#fdf2ec;}
+.choice-btn.big{flex:1;text-align:center;padding:18px 14px;font-size:14px;min-width:120px;}
+
+.custom-row{display:flex;gap:8px;margin-top:4px;}
+.custom-row input{flex:1;margin-bottom:0;}
+.custom-row button{flex-shrink:0;}
+
+.menu-list{max-height:44vh;overflow-y:auto;margin-bottom:10px;padding-right:2px;}
+.cat-title{font-size:11px;font-weight:800;color:var(--pepper);text-transform:uppercase;letter-spacing:1.5px;margin:14px 0 6px;}
+.cat-title:first-child{margin-top:0;}
+.item-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;}
+.item-row:last-child{border-bottom:none;}
+.stepper{display:flex;align-items:center;gap:12px;}
+.stepper button{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--pepper);background:#fff;color:var(--pepper);font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:700;}
+.stepper button:active{background:var(--pepper);color:#fff;}
+.stepper .qty{min-width:16px;text-align:center;font-weight:700;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="logo-badge">🍽️</div>
+    <div class="header-text">
+      <h1>Ben's Eatery</h1>
+      <p>Order Assistant</p>
+    </div>
+  </div>
+  <div class="chat" id="chat"></div>
+  <div class="input-area" id="inputArea"></div>
+</div>
+
+<script>
+const order={name:'',phone:'',type:'',date:'',time:'',locationLink:'',area:'',landmark:'',street:'',items:{},extras:{},notes:''};
+let step='name';
+
+const MENU={
+  '🍚 Rice':['Jollof Rice','Fried Rice','Plain Rice','Waakye'],
+  '🍲 Traditional':['Fufu','Banku','Kenkey'],
+  '🥣 Soups':['Light Soup','Groundnut Soup','Palm Nut Soup'],
+  '🍗 Proteins':['Chicken','Fish','Goat Meat','Beef','Tilapia'],
+  '🥗 Sides':['Plantain','Salad'],
+  '🥤 Drinks':['Water','Malt','Coke','Fanta']
+};
+const EXTRAS=['Egg','Shito','Pepper','Extra Meat','Extra Fish'];
+const TIMES=['11:00 AM','12:00 PM','1:00 PM','2:00 PM','5:00 PM','6:00 PM','7:00 PM','8:00 PM'];
+
+function $(id){return document.getElementById(id);}
+function scrollChat(){const c=$('chat');c.scrollTop=c.scrollHeight;}
+function addMsg(text,sender,isReceipt){
+  const div=document.createElement('div');
+  div.className=isReceipt?'receipt':'msg '+sender;
+  div.textContent=text;
+  $('chat').appendChild(div);
+  scrollChat();
+}
+function setInput(html){$('inputArea').innerHTML=html;scrollChat();}
+function todayStr(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().split('T')[0];}
+function formatDate(d){
+  if(!d)return '';
+  const date=new Date(d+'T00:00:00');
+  return date.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+}
+function showStep(text,html,after){
+  $('inputArea').innerHTML='';
+  const typing=document.createElement('div');
+  typing.className='msg bot typing';
+  typing.innerHTML='<span></span><span></span><span></span>';
+  $('chat').appendChild(typing);
+  scrollChat();
+  setTimeout(()=>{
+    typing.remove();
+    addMsg(text,'bot');
+    setInput(html);
+    if(after)after();
+  },450);
+}
+function goTo(s){step=s;render();}
+
+function render(){
+  switch(step){
+    case 'name':
+      showStep("Welcome to Ben's Eatery! I'm your order assistant.\nLet's get started — what's your full name?",
+        `<form onsubmit="return submitName(event)">
+          <input type="text" id="nameInput" placeholder="Your full name" value="${order.name}" autocomplete="name" required>
+          <button class="btn btn-primary" type="submit">Continue ➜</button>
+        </form>`,
+        ()=>$('nameInput').focus());
+      break;
+    case 'phone':
+      showStep(`Nice to meet you, ${order.name}! 📞 What's the best number to reach you on?`,
+        `<form onsubmit="return submitPhone(event)">
+          <input type="tel" id="phoneInput" placeholder="e.g. 024 123 4567" value="${order.phone}" autocomplete="tel" required>
+          <button class="btn btn-primary" type="submit">Continue ➜</button>
+        </form>`,
+        ()=>$('phoneInput').focus());
+      break;
+    case 'type':
+      showStep("Great! Is this order for delivery or pick-up? 🚗🏠",
+        `<div class="choice-grid">
+          <button class="choice-btn big" onclick="selectType('Delivery')">🚚 Delivery</button>
+          <button class="choice-btn big" onclick="selectType('Pick-up')">🏪 Pick-up</button>
+        </div>`);
+      break;
+    case 'date':
+      showStep("📅 What date should we prepare this for?",
+        `<form onsubmit="return submitDate(event)">
+          <input type="date" id="dateInput" min="${todayStr()}" value="${order.date||todayStr()}" required>
+          <button class="btn btn-primary" type="submit">Continue ➜</button>
+        </form>`);
+      break;
+    case 'time':
+      showStep("⏰ And what time works best for you?",
+        `<div class="choice-grid">${TIMES.map(t=>`<button class="choice-btn" onclick="selectTime('${t}')">${t}</button>`).join('')}</div>
+        <div class="custom-row">
+          <input type="time" id="customTime">
+          <button class="btn btn-outline" type="button" onclick="selectCustomTime()">Use time</button>
+        </div>`);
+      break;
+    case 'geo':
+      showStep("📍 To make delivery quicker, can we use your current location?",
+        `<div class="choice-grid">
+          <button class="choice-btn big" onclick="requestGeo()">📍 Share location</button>
+          <button class="choice-btn big" onclick="skipGeo()">✏️ Enter manually</button>
+        </div>`);
+      break;
+    case 'address':
+      showStep("Thanks! Please share a few details about the delivery address 🏠",
+        `<form onsubmit="return submitAddress(event)">
+          <label>Area / Town</label>
+          <input type="text" id="areaInput" placeholder="e.g. East Legon" value="${order.area}" required>
+          <label>Nearest landmark</label>
+          <input type="text" id="landmarkInput" placeholder="e.g. Near Shell fuel station" value="${order.landmark}" required>
+          <label>House / street description</label>
+          <input type="text" id="streetInput" placeholder="e.g. 3rd house, blue gate" value="${order.street}" required>
+          <button class="btn btn-primary" type="submit">Continue ➜</button>
+        </form>`,
+        ()=>$('areaInput').focus());
+      break;
+    case 'menu':
+      showStep("🍽️ Let's build your order! Use + / − to choose items and quantities, then continue.",
+        buildMenuHtml());
+      break;
+    case 'extras':
+      showStep("➕ Would you like to add any extras?",
+        buildExtrasHtml());
+      break;
+    case 'notes':
+      showStep("📝 Any special instructions for the kitchen? (optional)",
+        `<form onsubmit="return submitNotes(event)">
+          <textarea id="notesInput" placeholder="e.g. less spicy, no onions...">${order.notes}</textarea>
+          <div class="btn-row">
+            <button type="button" class="btn btn-outline" onclick="skipNotes()">Skip</button>
+            <button type="submit" class="btn btn-primary">Continue ➜</button>
+          </div>
+        </form>`,
+        ()=>$('notesInput').focus());
+      break;
+    case 'summary':
+      showSummary();
+      break;
+  }
+}
+
+// ---- Step handlers ----
+function submitName(e){
+  e.preventDefault();
+  const v=$('nameInput').value.trim();
+  if(v.length<2){alert('Please enter your full name.');return false;}
+  order.name=v;addMsg(v,'user');goTo('phone');return false;
+}
+function submitPhone(e){
+  e.preventDefault();
+  const v=$('phoneInput').value.trim();
+  if(!/^[\d+\-\s()]{7,16}$/.test(v)){alert('Please enter a valid phone number.');return false;}
+  order.phone=v;addMsg(v,'user');goTo('type');return false;
+}
+function selectType(t){order.type=t;addMsg(t,'user');goTo('date');}
+function submitDate(e){
+  e.preventDefault();
+  const v=$('dateInput').value;
+  if(!v){alert('Please select a date.');return false;}
+  if(v<todayStr()){alert('Please choose today or a future date.');return false;}
+  order.date=v;addMsg(formatDate(v),'user');goTo('time');return false;
+}
+function selectTime(t){order.time=t;addMsg(t,'user');afterTime();}
+function selectCustomTime(){
+  const v=$('customTime').value;
+  if(!v){alert('Please pick a time.');return;}
+  let [h,m]=v.split(':').map(Number);
+  const ampm=h>=12?'PM':'AM';
+  h=h%12||12;
+  order.time=`${h}:${String(m).padStart(2,'0')} ${ampm}`;
+  addMsg(order.time,'user');afterTime();
+}
+function afterTime(){goTo(order.type==='Delivery'?'geo':'menu');}
+
+function requestGeo(){
+  if(!navigator.geolocation){
+    addMsg("Location isn't available on this device — I'll enter the address manually.",'user');
+    goTo('address');return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    pos=>{
+      order.locationLink=`https://maps.google.com/?q=${pos.coords.latitude},${pos.coords.longitude}`;
+      addMsg('📍 Location shared','user');
+      goTo('address');
+    },
+    ()=>{addMsg("I'll enter the address manually.",'user');goTo('address');},
+    {timeout:8000}
+  );
+}
+function skipGeo(){order.locationLink='';addMsg("I'll enter the address manually.",'user');goTo('address');}
+function submitAddress(e){
+  e.preventDefault();
+  const area=$('areaInput').value.trim();
+  const landmark=$('landmarkInput').value.trim();
+  const street=$('streetInput').value.trim();
+  if(!area||!landmark||!street){alert('Please fill in all the address fields.');return false;}
+  order.area=area;order.landmark=landmark;order.street=street;
+  addMsg(`Area: ${area}\nLandmark: ${landmark}\nDetails: ${street}`,'user');
+  goTo('menu');return false;
+}
+
+// ---- Menu ----
+function itemRow(item,group){
+  const qty=order[group][item]||0;
+  const id=group+'_'+item.replace(/[^a-zA-Z0-9]/g,'');
+  return `<div class="item-row">
+    <span>${item}</span>
+    <div class="stepper">
+      <button type="button" onclick="changeQty('${group}','${item}','${id}',-1)">−</button>
+      <span class="qty" id="${id}">${qty}</span>
+      <button type="button" onclick="changeQty('${group}','${item}','${id}',1)">+</button>
+    </div>
+  </div>`;
+}
+function changeQty(group,item,id,delta){
+  let q=(order[group][item]||0)+delta;
+  if(q<0)q=0;
+  order[group][item]=q;
+  $(id).textContent=q;
+}
+function buildMenuHtml(){
+  let html='<div class="menu-list">';
+  for(const cat in MENU){
+    html+=`<div class="cat-title">${cat}</div>`;
+    MENU[cat].forEach(i=>html+=itemRow(i,'items'));
+  }
+  html+='</div><button class="btn btn-primary" onclick="submitMenu()">Continue ➜</button>';
+  return html;
+}
+function buildExtrasHtml(){
+  let html='<div class="menu-list"><div class="cat-title">➕ Extras</div>';
+  EXTRAS.forEach(i=>html+=itemRow(i,'extras'));
+  html+='</div><div class="btn-row"><button class="btn btn-outline" onclick="skipExtras()">No extras</button><button class="btn btn-primary" onclick="submitExtras()">Continue ➜</button></div>';
+  return html;
+}
+function submitMenu(){
+  const chosen=Object.entries(order.items).filter(([k,v])=>v>0);
+  if(!chosen.length){alert('Please select at least one item.');return;}
+  addMsg(chosen.map(([k,v])=>`${v}x ${k}`).join('\n'),'user');
+  goTo('extras');
+}
+function submitExtras(){
+  const chosen=Object.entries(order.extras).filter(([k,v])=>v>0);
+  addMsg(chosen.length?chosen.map(([k,v])=>`${v}x ${k}`).join('\n'):'No extras','user');
+  goTo('notes');
+}
+function skipExtras(){order.extras={};addMsg('No extras','user');goTo('notes');}
+function submitNotes(e){
+  e.preventDefault();
+  order.notes=$('notesInput').value.trim();
+  addMsg(order.notes||'No special instructions','user');
+  goTo('summary');return false;
+}
+function skipNotes(){order.notes='';addMsg('No special instructions','user');goTo('summary');}
+
+// ---- Summary & WhatsApp ----
+function buildMessage(forWhatsapp){
+  const b=t=>forWhatsapp?`*${t}*`:t;
+  let msg=`🍽️ ${b("BEN'S EATERY ORDER")}\n\n`;
+  msg+=`👤 ${b('Name:')}\n${order.name}\n\n`;
+  msg+=`📞 ${b('Phone:')}\n${order.phone}\n\n`;
+  msg+=`🚚 ${b('Order Type:')}\n${order.type}\n\n`;
+  msg+=`📅 ${b('Date:')}\n${formatDate(order.date)} at ${order.time}\n\n`;
+  msg+=`📍 ${b('Location:')}\n`;
+  if(order.type==='Delivery'){
+    msg+=`Area: ${order.area}\nLandmark: ${order.landmark}\nDetails: ${order.street}`;
+    if(order.locationLink)msg+=`\nMap: ${order.locationLink}`;
+  }else{
+    msg+="Pick-up at Ben's Eatery";
+  }
+  msg+='\n\n';
+  const items=Object.entries(order.items).filter(([k,v])=>v>0);
+  msg+=`🍛 ${b('Order:')}\n`;
+  msg+=items.length?items.map(([k,v])=>`• ${v}x ${k}`).join('\n'):'—';
+  msg+='\n\n';
+  const extras=Object.entries(order.extras).filter(([k,v])=>v>0);
+  msg+=`➕ ${b('Extras:')}\n`;
+  msg+=extras.length?extras.map(([k,v])=>`• ${v}x ${k}`).join('\n'):'None';
+  msg+='\n\n';
+  msg+=`📝 ${b('Notes:')}\n${order.notes||'None'}`;
+  return msg;
+}
+function showSummary(){
+  $('inputArea').innerHTML='';
+  const typing=document.createElement('div');
+  typing.className='msg bot typing';
+  typing.innerHTML='<span></span><span></span><span></span>';
+  $('chat').appendChild(typing);
+  scrollChat();
+  setTimeout(()=>{
+    typing.remove();
+    addMsg("Here's a summary of your order — please review before sending:",'bot');
+    addMsg(buildMessage(false),'bot',true);
+    setInput(`<div class="btn-row">
+      <button class="btn btn-outline" onclick="editOrder()">✏️ Edit Order</button>
+      <button class="btn btn-outline" onclick="startOver()">🔄 Start Over</button>
+    </div>
+    <button class="btn btn-whatsapp" onclick="confirmSend()">✅ Submit Order via WhatsApp</button>`);
+  },450);
+}
+function editOrder(){addMsg("I'd like to edit my order",'user');goTo('name');}
+function startOver(){
+  $('chat').innerHTML='';
+  Object.assign(order,{name:'',phone:'',type:'',date:'',time:'',locationLink:'',area:'',landmark:'',street:'',items:{},extras:{},notes:''});
+  goTo('name');
+}
+function confirmSend(){
+  if(confirm("Send this order to Ben's Eatery via WhatsApp?")){
+    const msg=encodeURIComponent(buildMessage(true));
+    window.open(`https://wa.me/233246561734?text=${msg}`,'_blank');
+  }
+}
+
+render();
+</script>
+</body>
+</html>
